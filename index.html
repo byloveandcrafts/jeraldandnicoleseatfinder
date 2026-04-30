@@ -254,6 +254,8 @@ body::before {
   flex-direction: column;
   gap: 0;
   background: var(--cream);
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .sf-search-wrap {
@@ -514,17 +516,18 @@ body::before {
 .tables-panel {
   background:var(--cream);
   border-radius:20px;
-  width:100%;max-width:700px;max-height:85vh;
+  width:100%;max-width:700px;
+  height:85vh;
   display:flex;flex-direction:column;
   box-shadow:0 20px 60px rgba(122,132,80,0.25);
-  overflow:hidden;
-  animation:fadeUp 0.3s ease both;
 }
 .tables-panel-header {
   display:flex;align-items:center;justify-content:space-between;
   padding:1.5rem 2rem;
   border-bottom:1px solid var(--olive-pale);
   background:rgba(255,255,255,0.8);
+  flex-shrink:0;
+  border-radius:20px 20px 0 0;
 }
 .tables-eyebrow {
   font-family:var(--font-caps);font-size:0.5rem;
@@ -544,18 +547,21 @@ body::before {
 .tables-close:hover{background:var(--olive-pale);}
 .tables-grid {
   display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-  gap:1rem;padding:1.5rem 2rem;overflow-y:auto;
+  gap:1rem;padding:1.5rem 2rem;
+  flex:1;
+  overflow-y:scroll;
+  min-height:0;
 }
 .table-card {
   background:var(--white);border:1px solid var(--olive-pale);
-  border-radius:14px;overflow:hidden;
+  border-radius:14px;
   box-shadow:0 2px 10px var(--shadow-s);
-  animation:cardIn 0.3s ease both;
 }
 .table-card-header {
   display:flex;align-items:center;justify-content:space-between;
   padding:0.8rem 1rem;
   background:#a8b079;
+  border-radius:14px 14px 0 0;
 }
 .table-card-name {
   font-family:var(--font-caps);font-size:0.58rem;
@@ -760,7 +766,7 @@ body::before {
   }
   .tables-panel {
     border-radius: 16px;
-    max-height: 92vh;
+    height: 92vh;
   }
   .tables-panel-header {
     padding: 1.1rem 1.2rem;
@@ -975,6 +981,9 @@ body::before {
       renderAdminList();
       updateGuestCount();
       sfSearch();
+      if (!document.getElementById('tables-overlay').classList.contains('hidden')) {
+        renderTables();
+      }
     },
     (err) => {
       dot.className = 'fb-dot error';
@@ -1098,7 +1107,15 @@ function closeAdmin() { document.getElementById('admin-overlay').classList.add('
 function adminBackdrop(e) { if (e.target === e.currentTarget) closeAdmin(); }
 
 /* VIEW ALL TABLES */
-function openTables()  { renderTables(); document.getElementById('tables-overlay').classList.remove('hidden'); }
+function openTables() {
+  document.getElementById('tables-overlay').classList.remove('hidden');
+  if (!window._guestsLoaded) {
+    const grid = document.getElementById('tables-grid');
+    if (grid) grid.innerHTML = '<div class="tables-empty"><div class="tables-empty-icon">✦</div><p class="tables-empty-text">Loading guest list…</p></div>';
+  } else {
+    renderTables();
+  }
+}
 function closeTables() { document.getElementById('tables-overlay').classList.add('hidden'); }
 
 function renderTables() {
@@ -1114,7 +1131,7 @@ function renderTables() {
   grid.innerHTML = sorted.map((table, i) => {
     const names = map[table];
     const rows  = names.map(n => '<div class="table-guest-row"><div class="table-guest-dot"></div><span class="table-guest-name">'+esc(n)+'</span></div>').join('');
-    return '<div class="table-card" style="animation-delay:'+(i*50)+'ms"><div class="table-card-header"><span class="table-card-name">'+esc(table)+'</span><span class="table-card-count">'+names.length+' guest'+(names.length!==1?'s':'')+'</span></div><div class="table-card-guests">'+rows+'</div></div>';
+    return '<div class="table-card"><div class="table-card-header"><span class="table-card-name">'+esc(table)+'</span><span class="table-card-count">'+names.length+' guest'+(names.length!==1?'s':'')+'</span></div><div class="table-card-guests">'+rows+'</div></div>';
   }).join('');
 }
 
